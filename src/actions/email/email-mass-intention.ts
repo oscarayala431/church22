@@ -29,9 +29,14 @@ export const sendEmailAction = async ({
   try {
     const resp = await transporter.sendMail(mailOptions);
 
-    return { success: true };
+    return {
+      success: true,
+      message: "Mensaje enviado con exito!",
+    };
   } catch (error) {
-    console.log(error);
-    return { success: false };
+    return {
+      success: false,
+      message: "Oops! Lo sentimos el mensaje no pudo ser enviado.",
+    };
   }
 };

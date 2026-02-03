@@ -9,6 +9,7 @@ import { useState } from "react";
 import { SpinLoader } from "@/components";
 import { sendEmailAction } from "@/actions/email/email-mass-intention";
 import { useFormsStore } from "@/store/Form/FormMassIntention";
+import clsx from "clsx";
 
 export const MassIntentionForm = () => {
 
@@ -19,17 +20,22 @@ export const MassIntentionForm = () => {
     });
 
     const toggleNotifyFormMass = useFormsStore( state => state.notifyFormMass );
+    const errNotifyFormMass = useFormsStore( state => state.errorFormMass );
     const isShowNotifyFormMass = useFormsStore( state => state.isShowNotification );
+    const errState = useFormsStore( state => state.error );
     const alertMessage = useFormsStore( state => state.message );
 
     const onSubmit: SubmitHandler<FormInputsSchemaMass> = async(data) => {
         setLoading(true);
         const resp = await sendEmailAction(data);
-        console.log(resp);
 
         if(resp.success){
-            toggleNotifyFormMass("Mensaje enviado con exito!");
+            toggleNotifyFormMass(resp.message);
             reset();
+        }
+
+        if(!resp.success){
+            errNotifyFormMass(resp.message);
         }
 
         setLoading(false);
@@ -107,7 +113,18 @@ export const MassIntentionForm = () => {
                     Enviar intencion
                 </button>
 
-                { isShowNotifyFormMass && (<p className="text-[#3fac67] text-[18px]! mt-[1rem]">{alertMessage}</p>) }
+                { isShowNotifyFormMass && (
+                        <p className={
+                            clsx(
+                                "text-[18px]! mt-[1rem]",
+                                { "text-[#3fac67]": !errState },
+                                { "text-[#ec5990]": errState }
+                            )
+                        }>
+                            {alertMessage}
+                        </p>
+                    ) 
+                }
             </form>
         </>
     )
